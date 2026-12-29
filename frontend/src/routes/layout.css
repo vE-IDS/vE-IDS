@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -6,7 +7,7 @@
 	--color-light-gray: #202020;
 	--color-mid-gray: #141414;
 	--color-dark-gray: #101010;
-	--font-inter: 'Inter', sans-serif;
+	--font-inter: 'Inter Variable', sans-serif;
 	/* Aviation flight-category colors (VFR/MVFR/IFR/LIFR) */
 	--color-vfr: #15803d;
 	--color-mvfr: #1d4ed8;
@@ -166,4 +167,36 @@
 	--sidebar-accent-foreground: #ededed;
 	--sidebar-border: #404040;
 	--sidebar-ring: #0249c6;
+}
+@layer components {
+	.chart-select {
+		@apply border-2 p-2;
+	}
+	.navbar {
+		@apply sticky w-screen bg-mid-gray p-2;
+	}
+
+	.home-container {
+		@apply absolute right-0 flex h-screen flex-col items-center justify-center gap-y-5 bg-light-gray px-10;
+	}
+
+	.home-button {
+		@apply w-full bg-light-gray py-1 text-center font-inter text-lg font-light transition hover:bg-primary;
+	}
+
+	.approach-box {
+		@apply w-max bg-primary px-1 drop-shadow-lg drop-shadow-black;
+	}
+
+	.subdivider {
+		@apply w-full bg-light-gray;
+	}
+
+	.panel {
+		@apply z-20 h-full w-full overflow-y-scroll;
+	}
+
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
 }

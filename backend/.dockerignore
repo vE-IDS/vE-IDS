@@ -1,6 +1,8 @@
-node_modules
-.env*
-build
-.svelte-kit
-.claude
-.vscode
+**/bin
+**/obj
+**/.env*
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+.vs
+*.user
+tests
