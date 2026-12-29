@@ -1,0 +1,17 @@
+services:
+  api:
+    command: ["sh", "-c", "pnpm db:migrate && exec node --watch src/index.ts"]
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./backend/drizzle:/app/drizzle:ro
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PUBLIC_API_URL: http://localhost:3001
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/static:/app/static:ro

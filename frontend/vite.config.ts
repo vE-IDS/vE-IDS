@@ -3,10 +3,15 @@ import { enhancedImages } from '@sveltejs/enhanced-img';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
-import adapter from '@sveltejs/adapter-node';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	envPrefix: ['VITE_', 'PUBLIC_'],
+	server: {
+		port: 3000,
+		strictPort: true
+	},
 	plugins: [
 		svelteDevtools(),
 		enhancedImages(),

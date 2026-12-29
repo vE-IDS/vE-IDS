@@ -2,9 +2,16 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node --env-file-if-exists=../.env src/index.ts",
+    "dev": "node --watch --env-file-if-exists=../.env src/index.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "db:start": "docker compose -f ../compose.yaml up -d db",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +26,17 @@
   "packageManager": "pnpm@12.31.0",
   "type": "module",
   "dependencies": {
-    "fastify": "^5.12.10"
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^11.4.3",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.10",
+    "jose": "^6.3.1",
+    "postgres": "^4.1.1",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^6.0.3"
   }
 }

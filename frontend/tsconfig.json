@@ -6,9 +6,9 @@
 	},
 	"include": [
 		"src",
+		"cloudflare.config.ts",
 		"vite.config.ts",
 		"prettier.config.js",
-		"eslint.config.js",
-		"drizzle.config.ts"
+		"eslint.config.js"
 	]
 }
