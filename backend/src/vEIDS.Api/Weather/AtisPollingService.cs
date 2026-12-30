@@ -1,6 +1,6 @@
-using VeIds.Api.Hubs;
+using vEIDS.Api.Hubs;
 
-namespace VeIds.Api.Weather;
+namespace vEIDS.Api.Weather;
 
 public sealed class AtisPollingService(
     AtisConnectionTracker tracker,

@@ -1,4 +1,4 @@
-namespace VeIds.Api.Data;
+namespace vEIDS.Api.Data;
 
 public sealed class Session
 {

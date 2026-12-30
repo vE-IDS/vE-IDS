@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http.HttpResults;
-using VeIds.Api.Contracts;
+using vEIDS.Api.Contracts;
 
-namespace VeIds.Api.Weather;
+namespace vEIDS.Api.Weather;
 
 public static partial class WeatherEndpoints
 {

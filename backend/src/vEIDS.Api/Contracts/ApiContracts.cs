@@ -1,4 +1,4 @@
-namespace VeIds.Api.Contracts;
+namespace vEIDS.Api.Contracts;
 
 public sealed record ErrorResponse(string Error);
 

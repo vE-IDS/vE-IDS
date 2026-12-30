@@ -1,11 +1,11 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
-using VeIds.Api.Auth;
-using VeIds.Api.Config;
-using VeIds.Api.Data;
-using VeIds.Api.Hubs;
-using VeIds.Api.Weather;
+using vEIDS.Api.Auth;
+using vEIDS.Api.Config;
+using vEIDS.Api.Data;
+using vEIDS.Api.Hubs;
+using vEIDS.Api.Weather;
 
 var isOpenApiGen = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
 
@@ -72,7 +72,8 @@ if (!isOpenApiGen)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await AppDbContext.EnsureSchemaAsync(db);
+    if (db.Database.IsRelational())
+        await db.Database.MigrateAsync();
 }
 
 if (migrateOnly)

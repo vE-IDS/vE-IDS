@@ -6,11 +6,11 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using VeIds.Api.Config;
-using VeIds.Api.Contracts;
-using VeIds.Api.Data;
+using vEIDS.Api.Config;
+using vEIDS.Api.Contracts;
+using vEIDS.Api.Data;
 
-namespace VeIds.Api.Auth;
+namespace vEIDS.Api.Auth;
 
 public static partial class AuthEndpoints
 {
@@ -64,7 +64,7 @@ public static partial class AuthEndpoints
             string? code,
             string? state) =>
         {
-            var logger = loggerFactory.CreateLogger("VeIds.Api.Auth");
+            var logger = loggerFactory.CreateLogger("vEIDS.Api.Auth");
             var stateCookieOptions = BuildCookieOptions(options, CallbackPath);
             var expectedState = request.Cookies[OAuthStateCookieName];
             response.Cookies.Delete(OAuthStateCookieName, stateCookieOptions);
@@ -152,6 +152,7 @@ public static partial class AuthEndpoints
                     user.LastName = lastName;
                     user.Email = email;
                     user.Rating = rating;
+                    user.updatedAt = DateTime.UtcNow;
                 }
 
                 await db.SaveChangesAsync().ConfigureAwait(false);

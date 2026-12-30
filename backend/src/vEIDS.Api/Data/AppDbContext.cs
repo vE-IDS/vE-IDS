@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace VeIds.Api.Data;
+namespace vEIDS.Api.Data;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
@@ -20,6 +20,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(u => u.LastName).HasColumnName("last_name").IsRequired();
             entity.Property(u => u.Email).HasColumnName("email").IsRequired();
             entity.Property(u => u.Rating).HasColumnName("rating").IsRequired();
+            entity.Property(u => u.createdAt).HasColumnName("createdAt").HasDefaultValueSql("CURRENT_TIMESTAMP").IsRequired();
+            entity.Property(u => u.updatedAt).HasColumnName("updatedAt").HasDefaultValueSql("CURRENT_TIMESTAMP").IsRequired();
         });
 
         modelBuilder.Entity<Session>(entity =>
@@ -35,33 +37,5 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .HasConstraintName("sessions_user_id_users_id_fk")
                 .OnDelete(DeleteBehavior.Cascade);
         });
-    }
-
-    public static Task EnsureSchemaAsync(AppDbContext db, CancellationToken cancellationToken = default)
-    {
-        if (!db.Database.IsRelational())
-            return db.Database.EnsureCreatedAsync(cancellationToken);
-
-        const string sql = """
-            CREATE TABLE IF NOT EXISTS "users" (
-                "id" serial PRIMARY KEY NOT NULL,
-                "cid" text NOT NULL,
-                "first_name" text NOT NULL,
-                "last_name" text NOT NULL,
-                "email" text NOT NULL,
-                "rating" integer NOT NULL,
-                CONSTRAINT "users_cid_unique" UNIQUE("cid")
-            );
-            CREATE TABLE IF NOT EXISTS "sessions" (
-                "hash" text PRIMARY KEY NOT NULL,
-                "user_id" integer NOT NULL,
-                "expires" timestamp with time zone NOT NULL,
-                CONSTRAINT "sessions_user_id_users_id_fk"
-                    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id")
-                    ON DELETE cascade ON UPDATE no action
-            );
-            """;
-
-        return db.Database.ExecuteSqlRawAsync(sql, cancellationToken);
     }
 }

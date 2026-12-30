@@ -13,10 +13,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using VeIds.Api.Data;
+using vEIDS.Api.Data;
 using Xunit;
 
-namespace VeIds.Api.Tests;
+namespace vEIDS.Api.Tests;
 
 public sealed class StubHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> responder)
     : HttpMessageHandler

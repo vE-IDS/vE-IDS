@@ -19,8 +19,8 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "pnpm run test:unit --run",
-		"generate:api": "openapi-typescript ../backend/openapi/VeIds.Api.json -o src/lib/api.types.ts",
-		"generate:api:all": "dotnet build ../backend/src/VeIds.Api/VeIds.Api.csproj && pnpm run generate:api"
+		"generate:api": "openapi-typescript ../backend/openapi/vEIDS.Api.json -o src/lib/api.types.ts",
+		"generate:api:all": "dotnet build ../backend/src/vEIDS.Api/vEIDS.Api.csproj && pnpm run generate:api"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

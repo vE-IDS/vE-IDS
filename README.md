@@ -4,7 +4,7 @@ Cloudflare Workers renders the landing page at `/`. SvelteKit renders `/dashboar
 
 ## Local setup
 
-Use .NET 10 SDK, Node 26.15.1+, and pnpm 12.31.0. Backend configuration lives in `backend/src/VeIds.Api/appsettings.json` and `appsettings.Development.json`. Put local secrets (such as `JWT_SECRET`, `VATSIM_CLIENT_ID`, and `VATSIM_CLIENT_SECRET`) in the gitignored `backend/src/VeIds.Api/appsettings.Local.json`, `dotnet user-secrets`, or environment variables. Generate a value for `JWT_SECRET` with `openssl rand -hex 32` and keep it stable between restarts.
+Use .NET 10 SDK, Node 26.15.1+, and pnpm 12.31.0. Backend configuration lives in `backend/src/vEIDS.Api/appsettings.json` and `appsettings.Development.json`. Put local secrets (such as `JWT_SECRET`, `VATSIM_CLIENT_ID`, and `VATSIM_CLIENT_SECRET`) in the gitignored `backend/src/vEIDS.Api/appsettings.Local.json`, `dotnet user-secrets`, or environment variables. Generate a value for `JWT_SECRET` with `openssl rand -hex 32` and keep it stable between restarts.
 
 Frontend configuration lives in `frontend/.env` (copy `frontend/.env.example` to `frontend/.env` if needed).
 
@@ -30,13 +30,17 @@ Alternatively, start only the database in Docker and run the two development ser
 
 ```sh
 docker compose up -d --wait db
-dotnet run --project backend/src/VeIds.Api
+dotnet run --project backend/src/vEIDS.Api
 # In a second terminal
 pnpm --dir frontend install
 pnpm --dir frontend dev
 ```
 
-On startup, the API reads `appsettings.json`, `appsettings.{Environment}.json`, optional `appsettings.Local.json`, and environment variables (environment variables take precedence). It also accepts `--migrate` to ensure the database schema exists and exit.
+On startup, the API reads `appsettings.json`, `appsettings.{Environment}.json`, optional `appsettings.Local.json`, and environment variables (environment variables take precedence). The API applies pending EF Core migrations on startup. Run `dotnet run -- --migrate` from `backend/src/vEIDS.Api` to apply migrations and exit.
+
+The first migration supports empty databases and the original users and sessions tables. Existing users receive the migration time for both timestamps. Back up existing databases first, since reverting the initial migration requires restoring a backup.
+
+After changing the model, run `dotnet tool restore` and `dotnet ef migrations add MigrationName` from `backend/src/vEIDS.Api`. Review and commit the migration and model snapshot together.
 
 ## Cloudflare Workers and a separate API host
 
@@ -57,7 +61,7 @@ Use sibling HTTPS domains such as `ids.example.net` and `api.example.net`. Repla
 
 ## API contracts
 
-Building `backend/src/VeIds.Api` automatically emits `backend/openapi/VeIds.Api.json` (via `Microsoft.AspNetCore.OpenApi` and `Microsoft.Extensions.ApiDescription.Server`). In Development mode, the API also serves the live document at `/openapi/v1.json`.
+Building `backend/src/vEIDS.Api` automatically emits `backend/openapi/vEIDS.Api.json` (via `Microsoft.AspNetCore.OpenApi` and `Microsoft.Extensions.ApiDescription.Server`). In Development mode, the API also serves the live document at `/openapi/v1.json`.
 
 Regenerate frontend TypeScript contracts from the OpenAPI spec:
 
@@ -71,7 +75,7 @@ Generated types live in `frontend/src/lib/api.types.ts` and are re-exported from
 
 ## Checks
 
-Run `dotnet test backend/VeIds.slnx`, `pnpm --dir frontend check`, `pnpm --dir frontend lint`, `pnpm --dir frontend test`, and `pnpm --dir frontend build`. Browser tests use Playwright Chromium.
+Run `dotnet test backend/vEIDS.slnx`, `pnpm --dir frontend check`, `pnpm --dir frontend lint`, `pnpm --dir frontend test`, and `pnpm --dir frontend build`. Browser tests use Playwright Chromium.
 
 ## Archive source
 

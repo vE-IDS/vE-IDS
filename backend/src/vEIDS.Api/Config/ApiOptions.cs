@@ -1,7 +1,7 @@
 using System.Text;
 using Npgsql;
 
-namespace VeIds.Api.Config;
+namespace vEIDS.Api.Config;
 
 public sealed class ApiOptions
 {

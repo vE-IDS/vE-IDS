@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
-using VeIds.Api.Hubs;
+using vEIDS.Api.Hubs;
 
-namespace VeIds.Api.Weather;
+namespace vEIDS.Api.Weather;
 
 public sealed record AtisEntry(
     [property: JsonPropertyName("callsign")] string Callsign,

@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\VeIds.Api\VeIds.Api.csproj" />
+    <ProjectReference Include="..\..\src\vEIDS.Api\vEIDS.Api.csproj" />
   </ItemGroup>
 
 </Project>

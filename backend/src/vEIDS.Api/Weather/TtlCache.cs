@@ -1,4 +1,4 @@
-namespace VeIds.Api.Weather;
+namespace vEIDS.Api.Weather;
 
 /// <summary>
 /// Thread-safe TTL cache that deduplicates concurrent in-flight loads

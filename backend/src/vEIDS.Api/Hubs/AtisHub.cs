@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace VeIds.Api.Hubs;
+namespace vEIDS.Api.Hubs;
 
 public sealed class AtisConnectionTracker
 {
