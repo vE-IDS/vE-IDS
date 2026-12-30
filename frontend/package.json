@@ -18,9 +18,7 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "vitest",
-		"test": "pnpm run test:unit --run",
-		"generate:api": "openapi-typescript ../backend/openapi/vEIDS.Api.json -o src/lib/api.types.ts",
-		"generate:api:all": "dotnet build ../backend/src/vEIDS.Api/vEIDS.Api.csproj && pnpm run generate:api"
+		"test": "pnpm run test:unit --run"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -41,7 +39,6 @@
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.14.0",
-		"openapi-typescript": "^7.13.0",
 		"playwright": "^1.65.1",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.1.1",
@@ -70,7 +67,7 @@
 	"dependencies": {
 		"@fontsource-variable/inter": "^6.0.1",
 		"@lucide/svelte": "^1.96.0",
-		"@microsoft/signalr": "^10.0.0",
+		"socket.io-client": "^4.8.4",
 		"zod": "^4.6.7"
 	}
 }

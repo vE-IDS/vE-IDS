@@ -1,4 +1,4 @@
-import { HubConnectionBuilder } from '@microsoft/signalr';
+import { io } from 'socket.io-client';
 import { api, apiOrigin, type AtisResponse } from '../../api';
 import { buildAirportWeather } from '../../weather';
 import { writable } from 'svelte/store';
@@ -14,24 +14,20 @@ export function subscribe(icao: string, load: () => void) {
 	};
 }
 export function connect() {
-	const hub = new HubConnectionBuilder()
-		.withUrl(apiOrigin + '/hubs/atis', { withCredentials: true })
-		.withAutomaticReconnect()
-		.build();
+	const socket = io(apiOrigin, { withCredentials: true });
 	const online = () => {
 		feed.update((state) => ({ ...state, connected: true }));
 		changes.dispatchEvent(new Event('*'));
 	};
 	const offline = () => feed.update((state) => ({ ...state, connected: false }));
-	hub.on('atis:changed', (ids: string[]) => {
+	socket.on('atis:changed', (ids: string[]) => {
 		for (const id of ids) changes.dispatchEvent(new Event(id));
 	});
-	hub.onreconnecting(offline);
-	hub.onreconnected(online);
-	hub.onclose(offline);
-	void hub.start().then(online).catch(offline);
+	socket.on('connect', online);
+	socket.on('disconnect', offline);
+	socket.on('connect_error', offline);
 	return () => {
-		void hub.stop();
+		socket.disconnect();
 	};
 }
 export async function getAirportWeather(icao: string) {

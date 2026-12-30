@@ -2,7 +2,7 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: root
       POSTGRES_PASSWORD: mysecretpassword
       POSTGRES_DB: local
     ports:
@@ -22,16 +22,13 @@ services:
       db:
         condition: service_healthy
     environment:
-      - HOST=0.0.0.0
-      - PORT=3001
-      - ASPNETCORE_URLS=http://0.0.0.0:3001
-      - DATABASE_URL=postgres://root:mysecretpassword@db:5432/local
-      - API_ORIGIN=${API_ORIGIN:-http://localhost:3001}
-      - APP_ORIGIN=${APP_ORIGIN:-http://localhost:3000}
-      - CORS_ORIGINS
-      - VATSIM_AUTH_URL=${VATSIM_AUTH_URL:-https://auth-dev.vatsim.net}
-      - JWT_SECRET
-      - VATSIM_CLIENT_ID
-      - VATSIM_CLIENT_SECRET
+      HOST: 0.0.0.0
+      DATABASE_URL: postgres://root:mysecretpassword@db:5432/local
+      API_ORIGIN: ${API_ORIGIN:-http://localhost:3001}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-}
+      VATSIM_AUTH_URL: ${VATSIM_AUTH_URL:-https://auth-dev.vatsim.net}
+      VATSIM_CLIENT_ID: ${VATSIM_CLIENT_ID:-}
+      VATSIM_CLIENT_SECRET: ${VATSIM_CLIENT_SECRET:-}
 volumes:
   pgdata:
