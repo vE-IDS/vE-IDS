@@ -1,5 +1,5 @@
-import type { FastifyInstance } from "fastify";
-import type { Server } from "socket.io";
+import type { FastifyInstance } from 'fastify';
+import type { Server } from 'socket.io';
 
 type Entry = {
   callsign: string;
@@ -8,7 +8,7 @@ type Entry = {
 };
 async function read(url: string) {
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw Error("Weather source unavailable");
+  if (!response.ok) throw Error('Weather source unavailable');
   return response;
 }
 
@@ -31,23 +31,23 @@ function cached<T>(ttl: number, load: (id: string) => Promise<T>) {
 export function weather(app: FastifyInstance, io: Server) {
   const metar = cached(120000, async (id) => {
     const res = await read(
-      "https://aviationweather.gov/api/data/metar?ids=" + id,
+      'https://aviationweather.gov/api/data/metar?ids=' + id,
     );
     return (await res.text()).trim();
   });
   const airport = cached(86400000, async (id) => {
     const res = await read(
-      "https://api-v2.aviationapi.com/v2/charts?airport=" + id,
+      'https://api-v2.aviationapi.com/v2/charts?airport=' + id,
     );
     return (await res.json()).airport_data?.airport_name as string | undefined;
   });
   let previous = new Map<string, Entry[]>();
   const feed = cached(29000, async () => {
-    const res = await read("https://data.vatsim.net/v3/vatsim-data.json");
+    const res = await read('https://data.vatsim.net/v3/vatsim-data.json');
     const next = new Map<string, Entry[]>();
     for (const { callsign, atis_code, text_atis } of (await res.json())
       .atis as Entry[]) {
-      const id = callsign.split("_")[0];
+      const id = callsign.split('_')[0];
       if (!next.has(id)) next.set(id, []);
       next.get(id)!.push({ callsign, atis_code, text_atis });
     }
@@ -55,21 +55,21 @@ export function weather(app: FastifyInstance, io: Server) {
       (id) => JSON.stringify(previous.get(id)) !== JSON.stringify(next.get(id)),
     );
     previous = next;
-    if (changed.length) io.emit("atis:changed", changed);
+    if (changed.length) io.emit('atis:changed', changed);
     return next;
   });
   const timer = setInterval(() => {
-    if (io.engine.clientsCount) void feed("all");
+    if (io.engine.clientsCount) void feed('all');
   }, 30000);
-  app.addHook("onClose", async () => {
+  app.addHook('onClose', async () => {
     clearInterval(timer);
   });
-  app.get<{ Params: { icao: string } }>("/api/atis/:icao", async (req, res) => {
+  app.get<{ Params: { icao: string } }>('/api/atis/:icao', async (req, res) => {
     const icao = req.params.icao.toUpperCase();
     if (!/^[A-Z0-9]{3,4}$/.test(icao))
-      return res.code(400).send({ error: "Invalid airport" });
+      return res.code(400).send({ error: 'Invalid airport' });
     const [entries, report, airportName] = await Promise.all([
-      feed("all"),
+      feed('all'),
       metar(icao),
       airport(icao),
     ]);
@@ -77,7 +77,7 @@ export function weather(app: FastifyInstance, io: Server) {
       icao,
       atisEntries: entries?.get(icao) ?? [],
       feedAvailable: !!entries,
-      metar: report ?? "",
+      metar: report ?? '',
       airportName,
     };
   });

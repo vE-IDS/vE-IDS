@@ -1,13 +1,13 @@
-import Fastify from "fastify";
-import cors from "@fastify/cors";
-import cookie from "@fastify/cookie";
-import { Server } from "socket.io";
-import { auth } from "./auth.ts";
-import { weather } from "./weather.ts";
-import { client } from "./db/index.ts";
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
+import cookie from '@fastify/cookie';
+import { Server } from 'socket.io';
+import { auth } from './auth.ts';
+import { weather } from './weather.ts';
+import { client } from './db/index.ts';
 
 export function createApp() {
-  const origin = new URL(process.env.APP_ORIGIN ?? "http://localhost:3000")
+  const origin = new URL(process.env.APP_ORIGIN ?? 'http://localhost:3000')
     .origin;
   const app = Fastify({
     logger: true,
@@ -21,11 +21,11 @@ export function createApp() {
     allowRequest: (req, done) =>
       done(null, !req.headers.origin || req.headers.origin === origin),
   });
-  app.addHook("preClose", async () => {
+  app.addHook('preClose', async () => {
     io.disconnectSockets(true);
     io.engine.close();
   });
-  app.addHook("onClose", async () => {
+  app.addHook('onClose', async () => {
     await client.end();
   });
   auth(app, origin);

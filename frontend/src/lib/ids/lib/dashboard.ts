@@ -33,7 +33,7 @@ const gridItemSchema: z.ZodType<GridItem> = z.object({
 	minH: z.number().int().positive().optional()
 });
 
-const panelSchema: z.ZodType<DashboardPanel> = z.object({
+export const panelSchema: z.ZodType<DashboardPanel> = z.object({
 	id: z.string(),
 	type: z.enum(PANEL_TYPES),
 	settings: z.record(z.string(), z.unknown()).optional()

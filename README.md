@@ -4,7 +4,14 @@ Cloudflare Workers renders the landing page at `/`. SvelteKit renders `/dashboar
 
 ## Local setup
 
-Use Node 26.15.1+ and pnpm 12.31.0. For a fresh checkout, copy `.env.example` to `.env` in the repository root. Generate a value for `JWT_SECRET` with `openssl rand -hex 32`. Keep it private and stable between restarts.
+Use Node 26.15.1+ and pnpm 12.31.0. For a fresh checkout, run these commands from the repository root.
+
+```sh
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+The frontend only needs `PUBLIC_API_URL`. Keep database and authentication settings in `backend/.env`. If upgrading from the old setup, move the root `.env` to `backend/.env` to retain your settings. Generate a value for `JWT_SECRET` on first setup with `openssl rand -hex 32`. Keep it private and stable between restarts.
 
 For VATSIM sign-in, register a [VATSIM Connect development app](https://auth-dev.vatsim.net) with callback `http://localhost:3001/api/auth/callback/vatsim`. Fill in `VATSIM_CLIENT_ID` and `VATSIM_CLIENT_SECRET`. The public dashboard works without these credentials.
 
@@ -36,13 +43,15 @@ pnpm --dir backend dev
 pnpm --dir frontend dev
 ```
 
-Host-side Drizzle and Fastify use the root `DATABASE_URL`. After editing `backend/src/db/schema.ts`, run `pnpm --dir backend db:generate` and review the migration before applying it.
+On an existing PostgreSQL volume, changing `POSTGRES_DB` does not create a new database. If `veids` is missing, run `createdb -h localhost -p 5433 -U postgres veids` once before migrating.
+
+Host-side Drizzle and Fastify use `DATABASE_URL` from `backend/.env`. Host connections use `localhost:5433/veids`. Compose overrides the URL to reach PostgreSQL at `db:5432`. After editing `backend/src/db/schema.ts`, run `pnpm --dir backend db:generate` and review the migration before applying it.
 
 ## Cloudflare Workers and a separate API host
 
 Use sibling HTTPS domains such as `ids.example.net` and `api.example.net`. Replace the examples with your actual domains. A workers.dev URL and an unrelated API domain are cross-site, so the SameSite=Lax authentication cookie will not accompany dashboard requests.
 
-1. In the root API environment set `APP_ORIGIN=https://ids.example.net` and `API_ORIGIN=https://api.example.net`. Configure VATSIM Connect with `https://api.example.net/api/auth/callback/vatsim` and the matching provider credentials. Keep JWT and database secrets on the API host.
+1. In `backend/.env` set `APP_ORIGIN=https://ids.example.net` and `API_ORIGIN=https://api.example.net`. Configure VATSIM Connect with `https://api.example.net/api/auth/callback/vatsim` and the matching provider credentials. Keep JWT and database secrets on the API host.
 2. On your server route HTTPS and WebSocket upgrades for the API domain to Fastify on loopback port 3001. Configure production database credentials before using the local Compose template on a server.
 3. Set the Cloudflare project root to `frontend`. Set **build variable** `PUBLIC_API_URL=https://api.example.net`. Build with `pnpm build` and deploy with `pnpm exec cf deploy --prebuilt`. Attach the frontend custom domain to the Worker named in `cloudflare.config.ts`. Rebuild when the API URL changes.
 4. For CLI deployment from an authenticated development machine use `PUBLIC_API_URL=https://api.example.net pnpm --dir frontend run deploy`. To inspect the build without uploading, run `pnpm exec cf deploy --prebuilt --dry-run` from the frontend directory after building.

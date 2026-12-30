@@ -10,8 +10,9 @@ services:
       dockerfile: Dockerfile.dev
     ports:
       - "127.0.0.1:3000:3000"
-    environment:
-      PUBLIC_API_URL: http://localhost:3001
+    env_file:
+      - path: ./frontend/.env
+        required: false
     volumes:
       - ./frontend/src:/app/src:ro
       - ./frontend/static:/app/static:ro

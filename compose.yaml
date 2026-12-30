@@ -2,15 +2,15 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: mysecretpassword
-      POSTGRES_DB: local
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: veids
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U root -d local"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d local"]
       interval: 3s
       timeout: 3s
       retries: 15
@@ -21,14 +21,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    env_file:
+      - path: ./backend/.env
+        required: false
     environment:
       HOST: 0.0.0.0
-      DATABASE_URL: postgres://root:mysecretpassword@db:5432/local
-      API_ORIGIN: ${API_ORIGIN:-http://localhost:3001}
-      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
-      JWT_SECRET: ${JWT_SECRET:-}
-      VATSIM_AUTH_URL: ${VATSIM_AUTH_URL:-https://auth-dev.vatsim.net}
-      VATSIM_CLIENT_ID: ${VATSIM_CLIENT_ID:-}
-      VATSIM_CLIENT_SECRET: ${VATSIM_CLIENT_SECRET:-}
+      DATABASE_URL: postgres://postgres:postgres@db:5432/veids
 volumes:
   pgdata:
