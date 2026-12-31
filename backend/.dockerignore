@@ -1,9 +1,8 @@
-node_modules
-.env*
-build
-.svelte-kit
-.claude
-.vscode
-
-src/vEIDS.Api
-tests/vEIDS.Api.Tests
+**/bin
+**/obj
+**/.env*
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+.vs
+*.user
+tests

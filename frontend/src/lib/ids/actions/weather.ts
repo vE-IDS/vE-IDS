@@ -1,4 +1,4 @@
-import { io } from 'socket.io-client';
+import { createAtisHub } from '../../hubs.types';
 import { api, apiOrigin, type AtisResponse } from '../../api';
 import { buildAirportWeather } from '../../weather';
 import { writable } from 'svelte/store';
@@ -14,20 +14,21 @@ export function subscribe(icao: string, load: () => void) {
 	};
 }
 export function connect() {
-	const socket = io(apiOrigin, { withCredentials: true });
+	const hub = createAtisHub(apiOrigin);
 	const online = () => {
 		feed.update((state) => ({ ...state, connected: true }));
 		changes.dispatchEvent(new Event('*'));
 	};
 	const offline = () => feed.update((state) => ({ ...state, connected: false }));
-	socket.on('atis:changed', (ids: string[]) => {
+	hub.on('AtisChanged', (ids) => {
 		for (const id of ids) changes.dispatchEvent(new Event(id));
 	});
-	socket.on('connect', online);
-	socket.on('disconnect', offline);
-	socket.on('connect_error', offline);
+	hub.onreconnecting(offline);
+	hub.onreconnected(online);
+	hub.onclose(offline);
+	void hub.start().then(online).catch(offline);
 	return () => {
-		socket.disconnect();
+		void hub.stop();
 	};
 }
 export async function getAirportWeather(icao: string) {

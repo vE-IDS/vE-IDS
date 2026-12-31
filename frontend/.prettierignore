@@ -8,3 +8,6 @@ bun.lockb
 # Miscellaneous
 /static/
 /drizzle/
+
+src/lib/api.types.ts
+src/lib/hubs.types.ts

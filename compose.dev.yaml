@@ -1,9 +1,15 @@
 services:
   api:
-    command: ["sh", "-c", "pnpm db:migrate && exec node --watch src/index.ts"]
+    build:
+      context: ./backend
+      target: dev
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
     volumes:
-      - ./backend/src:/app/src:ro
-      - ./backend/drizzle:/app/drizzle:ro
+      - ./backend/src/vEIDS.Api:/src/src/vEIDS.Api
+      - /src/src/vEIDS.Api/bin
+      - /src/src/vEIDS.Api/obj
   web:
     build:
       context: ./frontend

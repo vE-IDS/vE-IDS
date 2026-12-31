@@ -10,7 +10,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d local"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d veids"]
       interval: 3s
       timeout: 3s
       retries: 15
@@ -21,9 +21,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    env_file:
-      - path: ./backend/.env
-        required: false
+    volumes:
+      - type: bind
+        source: ./backend/src/vEIDS.Api/appsettings.Local.json
+        target: /app/appsettings.Local.json
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
       HOST: 0.0.0.0
       DATABASE_URL: postgres://postgres:postgres@db:5432/veids

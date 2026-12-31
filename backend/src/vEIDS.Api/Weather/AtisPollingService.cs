@@ -1,0 +1,30 @@
+using vEIDS.Api.Hubs;
+
+namespace vEIDS.Api.Weather;
+
+public sealed class AtisPollingService(
+    AtisConnectionTracker tracker,
+    WeatherService weatherService,
+    ILogger<AtisPollingService> logger) : BackgroundService
+{
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(Interval);
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            if (!tracker.HasClients)
+                continue;
+
+            try
+            {
+                await weatherService.RefreshFeedAsync();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "ATIS background refresh failed");
+            }
+        }
+    }
+}

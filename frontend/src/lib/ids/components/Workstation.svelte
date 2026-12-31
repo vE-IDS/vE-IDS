@@ -14,6 +14,7 @@
 	import { panels } from '../lib/grid';
 	import type { DashboardPanel, PanelType } from '../types/dashboard.type';
 	import Content from './Content.svelte';
+	import { Save } from '@lucide/svelte';
 
 	let { cid }: { cid: string } = $props();
 	let host: HTMLDivElement;
@@ -181,6 +182,10 @@
 	<button disabled={!active} onclick={arrange} title="Rearrange tabs into a standard split layout">
 		<PanelsTopLeft size={13} /> Reset layout
 	</button>
+	<button disabled={!active} onclick={arrange} title="Rearrange tabs into a standard split layout">
+		<Save size={13} /> Save layout
+	</button>
+
 	<span class="ml-auto text-muted-foreground" role="status">{status}</span>
 </div>
 <div class="relative min-h-0 flex-1">

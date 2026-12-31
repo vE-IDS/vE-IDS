@@ -1,24 +1,8 @@
-import type { FeedATIS } from '../types/vatsim.type';
+import type { components } from './api.types';
 
-export type AtisResponse = {
-	icao: string;
-	atisEntries: FeedATIS[];
-	feedAvailable: boolean;
-	metar: string;
-	airportName?: string | null;
-};
-
-export type SessionResponse = {
-	configured: boolean;
-	user: {
-		id: number;
-		cid: string;
-		firstName: string;
-		lastName: string;
-		email: string;
-		rating: number;
-	} | null;
-};
+type Schema = components['schemas'];
+export type AtisResponse = Schema['AtisResponse'];
+export type SessionResponse = Schema['SessionResponse'];
 
 // Public build-time configuration. No backend secrets belong in the Worker.
 export const apiOrigin = new URL(import.meta.env.PUBLIC_API_URL || 'http://localhost:3001').origin;
