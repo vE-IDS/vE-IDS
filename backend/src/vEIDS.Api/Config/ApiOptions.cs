@@ -15,7 +15,8 @@ public sealed class ApiOptions
     public string? VatsimClientId { get; }
     public string? VatsimClientSecret { get; }
 
-    public bool VatsimConfigured => VatsimAuthUrl != null && VatsimClientId != null && VatsimClientSecret != null;
+    public bool VatsimConfigured =>
+        VatsimAuthUrl != null && VatsimClientId != null && VatsimClientSecret != null;
     public bool UseSecureCookies => ApiOrigin.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
     public string DashboardUrl => AppOrigin + "/dashboard";
 
@@ -30,8 +31,9 @@ public sealed class ApiOptions
         VatsimClientId = Read("VATSIM_CLIENT_ID");
         VatsimClientSecret = Read("VATSIM_CLIENT_SECRET");
 
-        DatabaseConnectionString = generatingDocs ? "Host=localhost;Database=unused"
-            : ConnectionString(Read("DATABASE_URL") ?? throw new InvalidOperationException("DATABASE_URL is not set"));
+        var database = generatingDocs ? "Host=localhost;Database=unused" : Read("DATABASE_URL");
+        if (database == null) throw new InvalidOperationException("DATABASE_URL is not set");
+        DatabaseConnectionString = ConnectionString(database);
         JwtSecretBytes = generatingDocs ? new byte[32] : Encoding.UTF8.GetBytes(config["JWT_SECRET"] ?? "");
         if (JwtSecretBytes.Length < 32)
             throw new InvalidOperationException("Set JWT_SECRET to at least 32 random bytes");
@@ -49,14 +51,16 @@ public sealed class ApiOptions
             origins.Add(uri.Uri.GetLeftPart(UriPartial.Authority));
         }
 
-        foreach (var url in extra.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        const StringSplitOptions split = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;
+        foreach (var url in extra.Split(',', split))
             origins.Add(Origin(url));
         return [.. origins];
     }
 
     private static string ConnectionString(string raw)
     {
-        if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri) || uri.Scheme is not ("postgres" or "postgresql"))
+        if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri) ||
+            uri.Scheme is not ("postgres" or "postgresql"))
             return raw;
 
         var db = new NpgsqlConnectionStringBuilder
@@ -70,7 +74,8 @@ public sealed class ApiOptions
         if (credentials.Length == 2) db.Password = Uri.UnescapeDataString(credentials[1]);
 
         var query = QueryHelpers.ParseQuery(uri.Query);
-        if (query.TryGetValue("sslmode", out var mode) && Enum.TryParse<SslMode>(mode.Last(), true, out var ssl))
+        if (query.TryGetValue("sslmode", out var mode) &&
+            Enum.TryParse<SslMode>(mode.Last(), true, out var ssl))
             db.SslMode = ssl;
         return db.ConnectionString;
     }

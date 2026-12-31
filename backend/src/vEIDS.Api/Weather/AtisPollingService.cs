@@ -19,7 +19,7 @@ public sealed class AtisPollingService(
 
             try
             {
-                await weatherService.RefreshFeedAsync();
+                await weatherService.GetFeedAsync();
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

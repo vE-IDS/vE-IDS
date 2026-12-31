@@ -17,7 +17,7 @@ public sealed class AtisConnectionTracker
 
 public sealed class AtisHub(AtisConnectionTracker tracker) : Hub<IAtisClient>
 {
-    public const string Route = "/hubs/atis";
+    public const string Route = "/atis";
 
     public override Task OnConnectedAsync()
     {

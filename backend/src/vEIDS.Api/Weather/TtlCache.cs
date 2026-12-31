@@ -4,13 +4,13 @@ namespace vEIDS.Api.Weather;
 /// Thread-safe TTL cache that deduplicates concurrent in-flight loads
 /// and caches null on upstream failure for the TTL window.
 /// </summary>
-public sealed class TtlCache<T>(TimeSpan ttl, Func<string, Task<T?>> load, int maxEntries = 1000)
+public sealed class TtlCache<T>(TimeSpan ttl, int maxEntries = 1000)
     where T : class
 {
     private readonly Lock _gate = new();
     private readonly OrderedDictionary<string, CacheEntry> _entries = new(StringComparer.Ordinal);
 
-    public Task<T?> GetOrLoadAsync(string key)
+    public Task<T?> GetOrLoadAsync(string key, Func<string, Task<T?>> load)
     {
         var now = DateTimeOffset.UtcNow;
         lock (_gate)
@@ -22,21 +22,15 @@ public sealed class TtlCache<T>(TimeSpan ttl, Func<string, Task<T?>> load, int m
             if (_entries.Count >= maxEntries)
                 _entries.RemoveAt(0);
 
-            var task = LoadSafeAsync(key);
-            _entries[key] = new CacheEntry(now + ttl, task);
+            var task = LoadAsync();
+            _entries[key] = new(now + ttl, task);
             return task;
         }
-    }
 
-    private async Task<T?> LoadSafeAsync(string key)
-    {
-        try
+        async Task<T?> LoadAsync()
         {
-            return await load(key);
-        }
-        catch
-        {
-            return null;
+            try { return await load(key); }
+            catch { return null; }
         }
     }
 

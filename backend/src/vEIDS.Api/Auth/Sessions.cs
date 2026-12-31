@@ -15,10 +15,11 @@ public sealed class Sessions(AppDbContext db, ApiOptions options)
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(7);
     private const string Audience = "veids-api";
     private static readonly JsonWebTokenHandler TokenHandler = new();
-    private readonly SymmetricSecurityKey key = new(options.JwtSecretBytes);
+    private readonly SymmetricSecurityKey _key = new(options.JwtSecretBytes);
 
     public static string Nonce() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-    private static string Hash(string jwt) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(jwt)));
+    private static string Hash(string jwt) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(jwt)));
 
     public async Task<string> Create(User profile)
     {
@@ -89,7 +90,7 @@ public sealed class Sessions(AppDbContext db, ApiOptions options)
                 [JwtRegisteredClaimNames.Jti] = Nonce(),
                 ["cid"] = user.Cid,
             },
-            SigningCredentials = new(key, SecurityAlgorithms.HmacSha256),
+            SigningCredentials = new(_key, SecurityAlgorithms.HmacSha256),
         };
 
         return TokenHandler.CreateToken(descriptor);
@@ -101,7 +102,7 @@ public sealed class Sessions(AppDbContext db, ApiOptions options)
         {
             ValidIssuer = options.ApiOrigin,
             ValidAudience = Audience,
-            IssuerSigningKey = key,
+            IssuerSigningKey = _key,
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             ValidateIssuer = true,
             ValidateAudience = true,

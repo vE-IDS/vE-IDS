@@ -8,9 +8,10 @@ public static class AuthEndpoints
     private const string SessionCookie = "session";
     private const string StateCookie = "oauth_state";
 
-    public static void MapAuthEndpoints(this WebApplication app)
+    public static void MapAuthEndpoints(this RouteGroupBuilder app)
     {
-        var auth = app.MapGroup("/api/auth").WithTags("Auth");
+        var auth = app.MapGroup("/auth").WithTags("Auth");
+
         auth.MapGet("/login", Login).WithName("Login")
             .Produces(302).Produces<ErrorResponse>(503);
         auth.MapGet("/callback/vatsim", Callback).WithName("VatsimCallback").Produces(302);
@@ -38,7 +39,8 @@ public static class AuthEndpoints
         cookies.Delete(StateCookie, Cookie(options, VatsimClient.CallbackPath));
 
         var failure = options.DashboardUrl + "?error=login";
-        if (!options.VatsimConfigured || string.IsNullOrEmpty(state) || state != expected || string.IsNullOrEmpty(code))
+        if (!options.VatsimConfigured || string.IsNullOrEmpty(code) ||
+            string.IsNullOrEmpty(state) || state != expected)
             return Results.Redirect(failure);
 
         try
@@ -55,7 +57,8 @@ public static class AuthEndpoints
         }
     }
 
-    private static async Task<SessionResponse> GetSession(HttpRequest request, ApiOptions options, Sessions sessions)
+    private static async Task<SessionResponse> GetSession(
+        HttpRequest request, ApiOptions options, Sessions sessions)
     {
         var user = await sessions.FindUser(request.Cookies[SessionCookie]);
         return new(user, options.VatsimConfigured);

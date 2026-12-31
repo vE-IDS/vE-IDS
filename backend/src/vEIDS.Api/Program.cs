@@ -51,17 +51,6 @@ services.AddHostedService<AtisPollingService>();
 
 var app = builder.Build();
 
-if (!isOpenApiGen)
-{
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    if (db.Database.IsRelational())
-        await db.Database.MigrateAsync();
-}
-
-if (args.Contains("--migrate"))
-    return;
-
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
@@ -77,9 +66,16 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.MapAuthEndpoints();
-app.MapWeatherEndpoints();
-app.MapHub<AtisHub>(AtisHub.Route);
+var routes = app.MapGroup("/api")
+    .RequireAuthorization();
+
+routes.MapAuthEndpoints();
+routes.MapWeatherEndpoints();
+
+var hubs = app.MapGroup("/hubs")
+    .RequireAuthorization();
+
+hubs.MapHub<AtisHub>(AtisHub.Route);
 
 app.Run();
 

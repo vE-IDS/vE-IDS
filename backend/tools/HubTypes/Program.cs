@@ -20,15 +20,17 @@ foreach (var hub in typeof(AtisHub).Assembly.GetExportedTypes().OrderBy(type => 
     output.AppendLine($"\nexport type {hub.Name} = Omit<HubConnection, 'on' | 'invoke'> & {{");
     foreach (var method in client.GetMethods())
         output.AppendLine($"  on(event: '{method.Name}', handle: ({Parameters(method)}) => void): void;");
-    foreach (var method in hub.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+    const BindingFlags declared = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+    foreach (var method in hub.GetMethods(declared))
     {
         if (method.IsSpecialName || method.GetBaseDefinition() != method) continue;
         var name = method.GetCustomAttribute<HubMethodNameAttribute>()?.Name ?? method.Name;
-        var parameters = Parameters(method);
+        var signature = "method: " + JsonSerializer.Serialize(name);
+        if (Parameters(method) is { Length: > 0 } parameters) signature += ", " + parameters;
         var result = method.ReturnType;
         if (result.IsGenericType && result.GetGenericTypeDefinition() == typeof(Task<>))
             result = result.GetGenericArguments()[0];
-        output.AppendLine($"  invoke(method: {JsonSerializer.Serialize(name)}{(parameters == "" ? "" : ", " + parameters)}): Promise<{Ts(result)}>;");
+        output.AppendLine($"  invoke({signature}): Promise<{Ts(result)}>;");
     }
     output.AppendLine($$"""
         };
