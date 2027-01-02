@@ -45,7 +45,7 @@ export function buildAirportWeather(input: {
 
 	const wind = metarParse?.weather.wind ?? atisParse?.weather.wind;
 	const altimeter = metarParse?.weather.altimeter ?? atisParse?.weather.altimeter;
-	const flightCategory = metarParse?.flightCategory ?? atisParse?.flightCategory ?? 'VFR';
+	const flightCategory = metarParse?.flightCategory ?? atisParse?.flightCategory;
 
 	return {
 		icao: icao.toUpperCase(),

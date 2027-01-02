@@ -182,7 +182,7 @@
 	<button disabled={!active} onclick={arrange} title="Rearrange tabs into a standard split layout">
 		<PanelsTopLeft size={13} /> Reset layout
 	</button>
-	<button disabled={!active} onclick={arrange} title="Rearrange tabs into a standard split layout">
+	<button onclick={persist} title="Save this layout in your browser">
 		<Save size={13} /> Save layout
 	</button>
 

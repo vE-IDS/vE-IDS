@@ -1,0 +1,45 @@
+name: Docker
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api:
+    name: Build and start the API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # JWT_SECRET only has to exist for the API to start. Nothing here is a real credential.
+      - name: Create local settings
+        run: |
+          jq --arg secret "$(openssl rand -hex 32)" '.JWT_SECRET = $secret' \
+            backend/src/vEIDS.Api/appsettings.Local.json.example \
+            > backend/src/vEIDS.Api/appsettings.Local.json
+      - run: docker compose build api
+      - run: docker compose up -d
+      - name: Check that the API responds
+        run: |
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors \
+            http://127.0.0.1:3001/api/auth/session
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3001/api/atis/KJAX)
+          test "$status" = 401
+      - if: failure()
+        run: docker compose logs
+
+  dev-images:
+    name: Build the dev images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose -f compose.yaml -f compose.dev.yaml build
