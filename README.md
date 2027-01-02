@@ -13,7 +13,7 @@ cp frontend/.env.example frontend/.env
 
 The frontend only needs `PUBLIC_API_URL`. Keep database and authentication settings in `backend/src/vEIDS.Api/appsettings.Local.json`. Generate a value for `JWT_SECRET` on first setup with `openssl rand -hex 32`. Keep it private and stable between restarts.
 
-For VATSIM sign-in, register a [VATSIM Connect development app](https://auth-dev.vatsim.net) with callback `http://localhost:3001/api/auth/callback/vatsim`. Fill in `VATSIM_CLIENT_ID` and `VATSIM_CLIENT_SECRET`. Dashboard sign-in requires these credentials. Weather endpoints are public.
+For VATSIM sign-in, register a [VATSIM Connect development app](https://auth-dev.vatsim.net) with callback `http://localhost:3001/api/auth/callback/vatsim`. Fill in `VATSIM_CLIENT_ID` and `VATSIM_CLIENT_SECRET`. Dashboard sign-in requires these credentials. Weather endpoints and SignalR require a signed-in session.
 
 ### Development with Docker
 
@@ -72,7 +72,7 @@ Use sibling HTTPS domains such as `ids.example.net` and `api.example.net`. Repla
 
 - `GET /api/atis/KATL` combines split ATIS stations with the airport name and METAR. SignalR at `/hubs/atis` sends `AtisChanged` with changed airport identifiers. The client refreshes matching rows and polls every minute for METAR updates and recovery. Airport selections and compact mode stay in browser storage.
 - `GET /api/auth/login` starts OAuth. ASP.NET Core validates state, exchanges the code, reads the profile, then discards the VATSIM access token. A seven-day local JWT goes in an HttpOnly, SameSite=Lax cookie. The HTTPS API origin enables Secure cookies. ASP.NET Core redirects back to the frontend dashboard after the callback.
-- `GET /api/auth/session` returns the current user or null. ASP.NET Core checks the JWT and looks up its hash in Postgres. Frontend-origin `POST /api/auth/logout` revokes the session and clears the cookie. Weather and SignalR updates are public.
+- `GET /api/auth/session` returns the current user or null. ASP.NET Core checks the JWT and looks up its hash in Postgres. Frontend-origin `POST /api/auth/logout` revokes the session and clears the cookie. Weather and SignalR requests without a valid session return 401.
 
 ## Checks
 

@@ -5,12 +5,12 @@ namespace vEIDS.Api.Auth;
 
 public static class AuthEndpoints
 {
-    private const string SessionCookie = "session";
+    public const string SessionCookie = "session";
     private const string StateCookie = "oauth_state";
 
     public static void MapAuthEndpoints(this RouteGroupBuilder app)
     {
-        var auth = app.MapGroup("/auth").WithTags("Auth");
+        var auth = app.MapGroup("/auth").WithTags("Auth").AllowAnonymous();
 
         auth.MapGet("/login", Login).WithName("Login")
             .Produces(302).Produces<ErrorResponse>(503);

@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using vEIDS.Api.Auth;
 using vEIDS.Api.Data;
 using Xunit;
 
@@ -68,6 +69,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                 options.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = _handler));
             services.Configure<HttpClientFactoryOptions>("vatsim", options =>
                 options.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = _handler));
+        });
+    }
+
+    public async Task<string> CreateSession()
+    {
+        using var scope = Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<Sessions>().Create(new()
+        {
+            Cid = "123456", FirstName = "Test", LastName = "Pilot", Email = "test@example.org", Rating = 3,
         });
     }
 
@@ -137,6 +147,16 @@ public sealed class ApiTests
 
         using var client = factory.CreateNoRedirectClient();
 
+        var anonymous = await client.GetAsync("/api/atis/KATL");
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        var anonymousHub = await client.PostAsync("/hubs/atis/negotiate?negotiateVersion=1", null);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymousHub.StatusCode);
+
+        var jwt = await factory.CreateSession();
+        client.DefaultRequestHeaders.Add("Cookie", $"session={jwt}");
+        var hub = await client.PostAsync("/hubs/atis/negotiate?negotiateVersion=1", null);
+        Assert.Equal(HttpStatusCode.OK, hub.StatusCode);
+
         var invalid = await client.GetAsync("/api/atis/bad-id");
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
 
@@ -152,6 +172,11 @@ public sealed class ApiTests
 
         await client.GetAsync("/api/atis/KATL");
         Assert.Equal(3, factory.UpstreamCallCount);
+
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<Sessions>().Revoke(jwt);
+        var revoked = await client.GetAsync("/api/atis/KATL");
+        Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
     }
 
     [Fact]

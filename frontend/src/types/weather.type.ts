@@ -1,3 +1,5 @@
+export type FlightCategory = 'VFR' | 'MVFR' | 'IFR' | 'LIFR';
+
 /** Decoded surface wind. */
 export interface AirportWind {
 	/** Direction in degrees as a 3-char string, or `VRB` for variable. */
@@ -25,8 +27,8 @@ export interface AirportWeather {
 	atisText?: string;
 	/** Raw METAR string (may be empty if the METAR lookup failed). */
 	metar: string;
-	/** Flight category derived from the METAR (falls back to ATIS text). */
-	flightCategory: 'VFR' | 'MVFR' | 'IFR' | 'LIFR';
+	/** Derived from the METAR, then ATIS text; `undefined` when neither is conclusive. */
+	flightCategory?: FlightCategory;
 	/** Surface wind, if parseable. */
 	wind?: AirportWind;
 	/** Altimeter setting in inHg, if parseable. */
