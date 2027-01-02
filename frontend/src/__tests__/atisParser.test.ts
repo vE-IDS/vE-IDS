@@ -54,16 +54,31 @@ describe('atisParser', () => {
 			expect(getFlightCategory(0.5, 300)).toBe('LIFR');
 		});
 
-		it('should return VFR when visibility or ceiling is not defined', () => {
-			expect(getFlightCategory(undefined, 300)).toBe('VFR');
-			expect(getFlightCategory(0.5, undefined)).toBe('VFR');
-			expect(getFlightCategory(undefined, undefined)).toBe('VFR');
+		it('should use whichever value is available', () => {
+			expect(getFlightCategory(undefined, 300)).toBe('LIFR');
+			expect(getFlightCategory(0.5, undefined)).toBe('LIFR');
+			expect(getFlightCategory(0, undefined)).toBe('LIFR');
+			expect(getFlightCategory(2, undefined)).toBe('IFR');
+			expect(getFlightCategory(10, undefined)).toBe('VFR');
+		});
+
+		it('should be unknown when nothing rules out poor visibility', () => {
+			expect(getFlightCategory(undefined, undefined)).toBeUndefined();
+			expect(getFlightCategory(undefined, 5000)).toBeUndefined();
+		});
+
+		it('should use the lowest ceiling and read mixed fractions', () => {
+			expect(parseAtis('KJAX 10SM BKN004 OVC020').flightCategory).toBe('LIFR');
+			const mixed = parseAtis('KJAX 011656Z 00000KT 1 1/2SM BR CLR');
+			expect(mixed.weather.visibility).toBe(1.5);
+			expect(mixed.flightCategory).toBe('IFR');
 		});
 	});
 
 	describe('getFlightCategoryColor', () => {
 		it('should return the correct color for VFR', () => {
 			expect(getFlightCategoryColor('VFR')).toBe('bg-vfr');
+			expect(getFlightCategoryColor(undefined)).toBe('bg-gray');
 		});
 
 		it('should return the correct color for MVFR', () => {

@@ -105,7 +105,7 @@
 						>
 							<Info size={16} /> Airport info
 						</summary>
-						<p>{data.flightCategory} {data.atisText ?? ''}</p>
+						<p>{data.flightCategory ?? 'Category unknown'} {data.atisText ?? ''}</p>
 					</details>
 				{:else if !error}<p class="text-muted-foreground">Loading…</p>{/if}
 			</div>

@@ -49,3 +49,29 @@ it('restores a renamed notes tab and its contents for the same controller', asyn
 		localStorage.removeItem('veids.workspace.v1.' + cid);
 	}
 });
+
+it('saves the layout without rearranging it', async () => {
+	const cid = crypto.randomUUID();
+	const target = document.createElement('div');
+	target.style.cssText = 'display:flex;flex-direction:column;width:900px;height:600px';
+	document.body.append(target);
+	const app = mount(Workstation, { target, props: { cid } });
+	try {
+		await tick();
+		const click = (label: string) =>
+			[...target.querySelectorAll<HTMLButtonElement>('.tools button')]
+				.find((item) => item.textContent.trim() === label)!
+				.click();
+		// Resetting the layout would dock the floating panel again.
+		click('Float');
+		click('Save layout');
+		const saved = loadWorkspace(cid);
+		expect(saved?.layout.floatingGroups).toHaveLength(1);
+		await new Promise((done) => setTimeout(done, 300));
+		expect(loadWorkspace(cid)?.layout.floatingGroups).toHaveLength(1);
+	} finally {
+		await unmount(app);
+		target.remove();
+		localStorage.removeItem('veids.workspace.v1.' + cid);
+	}
+});

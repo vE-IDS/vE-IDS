@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using vEIDS.Api.Auth;
 using vEIDS.Api.Config;
@@ -33,6 +34,10 @@ services.AddCors(cors => cors.AddDefaultPolicy(policy =>
 services.AddDbContext<AppDbContext>(db => db.UseNpgsql(api.DatabaseConnectionString));
 services.AddHttpClient("upstream", client => client.Timeout = TimeSpan.FromSeconds(8));
 services.AddScoped<Sessions>();
+services.AddAuthentication(SessionAuthenticationHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(
+        SessionAuthenticationHandler.SchemeName, null);
+services.AddAuthorization();
 services.AddHttpClient<VatsimClient>("vatsim", client => client.Timeout = TimeSpan.FromSeconds(10));
 
 services.ConfigureHttpJsonOptions(options =>
@@ -54,7 +59,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
+// CORS runs first so preflights succeed and 401 responses stay readable by the frontend.
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Use(async (context, next) =>
 {

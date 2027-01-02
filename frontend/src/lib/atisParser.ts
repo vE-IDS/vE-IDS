@@ -1,3 +1,5 @@
+import type { FlightCategory } from '../types/weather.type';
+
 const landingKeywords = [
 	'LANDING',
 	'ARR',
@@ -49,7 +51,7 @@ export interface AtisParsedData {
 	};
 	notams: string[];
 	frequencies: string[];
-	flightCategory: 'VFR' | 'MVFR' | 'IFR' | 'LIFR';
+	flightCategory?: FlightCategory;
 	atisCode?: string;
 	atisType: 'ARRIVAL' | 'DEPARTURE' | 'COMBINED' | 'UNKNOWN';
 	atisTimeZ?: string;
@@ -284,8 +286,8 @@ function parseWeatherInfo(text: string) {
 
 	if (visibilityMatch) {
 		if (visibilityMatch[1].indexOf('/') != -1) {
-			const sub = visibilityMatch[1].split('/');
-			visibility = parseInt(sub[0]) / parseInt(sub[1]);
+			const [, whole, top, bottom] = visibilityMatch[1].match(/^(?:(\d+)\s+)?(\d+)\s?\/\s?(\d+)$/)!;
+			visibility = Number(whole ?? 0) + Number(top) / Number(bottom);
 		} else {
 			visibility = parseInt(visibilityMatch[1]);
 		}
@@ -315,35 +317,24 @@ function parseWeatherInfo(text: string) {
 export function getFlightCategory(
 	visibility: number | undefined,
 	ceiling: number | undefined
-): 'VFR' | 'MVFR' | 'IFR' | 'LIFR' {
-	if (!visibility || !ceiling) {
-		return 'VFR';
-	}
+): FlightCategory | undefined {
+	const vis = visibility ?? Infinity;
+	const ceil = ceiling ?? Infinity;
 
-	if (visibility < 1 || ceiling < 500) {
-		return 'LIFR';
-	} else if (visibility < 3 || ceiling < 1000) {
-		return 'IFR';
-	} else if (visibility <= 5 || ceiling <= 3000) {
-		return 'MVFR';
-	} else {
-		return 'VFR';
-	}
+	if (vis < 1 || ceil < 500) return 'LIFR';
+	if (vis < 3 || ceil < 1000) return 'IFR';
+	if (vis <= 5 || ceil <= 3000) return 'MVFR';
+	// No ceiling can mean clear skies, but VFR can't be claimed without a visibility.
+	return visibility === undefined ? undefined : 'VFR';
 }
 function getCeiling(cloudLayers: { coverage: string; altitude: number }[]): number | undefined {
-	let returnValue: number | undefined;
-
-	cloudLayers.map((data) => {
-		if (data.coverage == 'BKN' || data.coverage == 'OVC' || data.coverage == 'VV') {
-			returnValue = data.altitude;
-			return;
-		}
-	});
-
-	return returnValue;
+	const ceilings = cloudLayers
+		.filter(({ coverage }) => ['BKN', 'OVC', 'VV'].includes(coverage))
+		.map(({ altitude }) => altitude);
+	return ceilings.length ? Math.min(...ceilings) : undefined;
 }
 
-export function getFlightCategoryColor(data: 'VFR' | 'MVFR' | 'IFR' | 'LIFR') {
+export function getFlightCategoryColor(data: FlightCategory | undefined) {
 	switch (data) {
 		case 'VFR':
 			return 'bg-vfr';
@@ -353,6 +344,8 @@ export function getFlightCategoryColor(data: 'VFR' | 'MVFR' | 'IFR' | 'LIFR') {
 			return 'bg-ifr';
 		case 'LIFR':
 			return 'bg-lifr';
+		default:
+			return 'bg-gray';
 	}
 }
 
@@ -361,7 +354,7 @@ export function getFlightCategoryColor(data: 'VFR' | 'MVFR' | 'IFR' | 'LIFR') {
  * {@link getFlightCategoryColor}, which returns `bg-*`). Uses the same
  * `--color-vfr/mvfr/ifr/lifr` theme tokens. Used by the compact weather view.
  */
-export function getFlightCategoryTextColor(data: 'VFR' | 'MVFR' | 'IFR' | 'LIFR') {
+export function getFlightCategoryTextColor(data: FlightCategory | undefined) {
 	switch (data) {
 		case 'VFR':
 			return 'text-vfr';
@@ -371,5 +364,7 @@ export function getFlightCategoryTextColor(data: 'VFR' | 'MVFR' | 'IFR' | 'LIFR'
 			return 'text-ifr';
 		case 'LIFR':
 			return 'text-lifr';
+		default:
+			return 'text-muted-foreground';
 	}
 }

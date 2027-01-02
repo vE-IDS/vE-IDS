@@ -72,7 +72,7 @@ describe('weather helpers', () => {
 			const result = buildAirportWeather({ icao: 'ZZZZ', atisEntries: [], metar: '' });
 			expect(result.atisAvailable).toBe(false);
 			expect(result.metar).toBe('');
-			expect(result.flightCategory).toBe('VFR');
+			expect(result.flightCategory).toBeUndefined();
 			expect(result.wind).toBeUndefined();
 		});
 	});
